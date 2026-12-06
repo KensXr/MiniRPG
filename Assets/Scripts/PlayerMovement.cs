@@ -7,6 +7,7 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float jumpHeight = 1.5f;
     [SerializeField] private float gravity = -9.81f;
     [SerializeField] private float sprintSpeed = 9f;
+    [SerializeField] private float rotationSpeed = 10f;
 
     private float verticalVelocity;
 
@@ -23,6 +24,7 @@ public class PlayerMovement : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move");
         jumpAction = InputSystem.actions.FindAction("Jump");
         sprintAction = InputSystem.actions.FindAction("Sprint");
+        Cursor.lockState = CursorLockMode.Locked;
     }
 
     void Update()
@@ -46,7 +48,24 @@ public class PlayerMovement : MonoBehaviour
             currentSpeed = speed;
         }
 
-        Vector3 move = new Vector3(input.x, 0, input.y) * currentSpeed;
+        // Ejes de la cámara, aplanados sobre el suelo
+        Transform cam = Camera.main.transform;
+        Vector3 camForward = cam.forward;
+        Vector3 camRight = cam.right;
+        camForward.y = 0;
+        camRight.y = 0;
+        camForward.Normalize();
+        camRight.Normalize();
+
+        // Dirección según las teclas y la cámara
+        Vector3 direction = camForward * input.y + camRight * input.x;
+        Vector3 move = direction * currentSpeed;
+
+        if (direction.magnitude > 0.1f)
+        {
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+        }
 
 
         if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
