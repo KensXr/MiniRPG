@@ -6,18 +6,23 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private float speed = 5f;
     [SerializeField] private float jumpHeight = 1.5f;
     [SerializeField] private float gravity = -9.81f;
+    [SerializeField] private float sprintSpeed = 9f;
 
     private float verticalVelocity;
 
     private CharacterController controller;
     private InputAction moveAction;
     private InputAction jumpAction;
+    private InputAction sprintAction;
+
+
 
     void Start()
     {
         controller = GetComponent<CharacterController>();
         moveAction = InputSystem.actions.FindAction("Move");
         jumpAction = InputSystem.actions.FindAction("Jump");
+        sprintAction = InputSystem.actions.FindAction("Sprint");
     }
 
     void Update()
@@ -31,7 +36,18 @@ public class PlayerMovement : MonoBehaviour
         Vector2 input = moveAction.ReadValue<Vector2>();
 
         // 2. Convertirlo a una dirección en el suelo (X y Z)
-        Vector3 move = new Vector3(input.x, 0, input.y) * speed;
+        float currentSpeed;
+        if (sprintAction.IsPressed())
+        {
+            currentSpeed = sprintSpeed;
+        }
+        else
+        {
+            currentSpeed = speed;
+        }
+
+        Vector3 move = new Vector3(input.x, 0, input.y) * currentSpeed;
+
 
         if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
         {
