@@ -15,7 +15,7 @@ public class PlayerMovement : MonoBehaviour
     private InputAction moveAction;
     private InputAction jumpAction;
     private InputAction sprintAction;
-
+    private Animator animator; 
 
 
     void Start()
@@ -25,6 +25,8 @@ public class PlayerMovement : MonoBehaviour
         jumpAction = InputSystem.actions.FindAction("Jump");
         sprintAction = InputSystem.actions.FindAction("Sprint");
         Cursor.lockState = CursorLockMode.Locked;
+
+        animator = GetComponentInChildren<Animator>();
     }
 
     void Update()
@@ -71,11 +73,14 @@ public class PlayerMovement : MonoBehaviour
         if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            
         }
         verticalVelocity += gravity * Time.deltaTime;
         // 3. Mover al personaje
+        animator.SetFloat("Speed", move.magnitude, 0.1f, Time.deltaTime);
         move.y = verticalVelocity;
         controller.Move(move * Time.deltaTime);
+        animator.SetBool("IsGrounded", controller.isGrounded);
 
 
     }
