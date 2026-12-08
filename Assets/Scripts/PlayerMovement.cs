@@ -17,6 +17,7 @@ public class PlayerMovement : MonoBehaviour
     private InputAction sprintAction;
     private Animator animator;
     private InputAction attackAction;
+    private InputAction specialAttackAction;
 
 
 
@@ -31,6 +32,7 @@ public class PlayerMovement : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
 
         attackAction = InputSystem.actions.FindAction("Attack");
+        specialAttackAction = InputSystem.actions.FindAction("SpecialAttack");
 
 
     }
@@ -47,7 +49,7 @@ public class PlayerMovement : MonoBehaviour
 
         // 2. Convertirlo a una dirección en el suelo (X y Z)
         float currentSpeed;
-        if (sprintAction.IsPressed())
+        if (sprintAction.IsPressed() && controller.isGrounded)
         {
             currentSpeed = sprintSpeed;
         }
@@ -70,16 +72,17 @@ public class PlayerMovement : MonoBehaviour
         Vector3 move = direction * currentSpeed;
 
         bool isAttacking = animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
-        if (isAttacking)
+        bool isSpecialAttack = animator.GetCurrentAnimatorStateInfo(0).IsName("SpecialAttack");
+        if (isAttacking || isSpecialAttack)
         {
             move = Vector3.zero;
         }
 
-        if (direction.magnitude > 0.1f && !isAttacking)   // tampoco gira mientras ataca
+        if (direction.magnitude > 0.1f && !isAttacking && !isSpecialAttack )   // tampoco gira mientras ataca
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-        }   // ← aquí se CIERRA el if de la rotación
+        } 
 
         if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
         {
@@ -96,6 +99,9 @@ public class PlayerMovement : MonoBehaviour
         if (attackAction.WasPressedThisFrame())
         {
             animator.SetTrigger("Attack");
+        }else if (specialAttackAction.WasPressedThisFrame())
+        {
+            animator.SetTrigger("SpecialAttack");
         }
     }
 }
