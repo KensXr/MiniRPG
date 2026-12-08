@@ -15,7 +15,9 @@ public class PlayerMovement : MonoBehaviour
     private InputAction moveAction;
     private InputAction jumpAction;
     private InputAction sprintAction;
-    private Animator animator; 
+    private Animator animator;
+    private InputAction attackAction;
+
 
 
     void Start()
@@ -27,6 +29,10 @@ public class PlayerMovement : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
 
         animator = GetComponentInChildren<Animator>();
+
+        attackAction = InputSystem.actions.FindAction("Attack");
+
+
     }
 
     void Update()
@@ -63,25 +69,33 @@ public class PlayerMovement : MonoBehaviour
         Vector3 direction = camForward * input.y + camRight * input.x;
         Vector3 move = direction * currentSpeed;
 
-        if (direction.magnitude > 0.1f)
+        bool isAttacking = animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
+        if (isAttacking)
+        {
+            move = Vector3.zero;
+        }
+
+        if (direction.magnitude > 0.1f && !isAttacking)   // tampoco gira mientras ataca
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
-        }
-
+        }   // ← aquí se CIERRA el if de la rotación
 
         if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
-            
         }
         verticalVelocity += gravity * Time.deltaTime;
+
         // 3. Mover al personaje
         animator.SetFloat("Speed", move.magnitude, 0.1f, Time.deltaTime);
         move.y = verticalVelocity;
         controller.Move(move * Time.deltaTime);
         animator.SetBool("IsGrounded", controller.isGrounded);
 
-
+        if (attackAction.WasPressedThisFrame())
+        {
+            animator.SetTrigger("Attack");
+        }
     }
 }
