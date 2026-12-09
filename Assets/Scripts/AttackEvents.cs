@@ -2,7 +2,6 @@ using UnityEngine;
 
 public class AttackEvents : MonoBehaviour
 {
-    // El collider de la espada (lo arrastras en el Inspector)
     [SerializeField] private Collider swordCollider;
 
     void Start()

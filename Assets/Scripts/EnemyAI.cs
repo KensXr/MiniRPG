@@ -13,17 +13,38 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private Transform[] wayPoints;
     [SerializeField] private int nextWayPoint;
     private NavMeshAgent agent;
+    private Animator animator;
+    [SerializeField] private float attackCooldown = 1.5f;
+    private float nextAttackTime = 0f;
+    private Health health;
+    private Health playerHealth;
+    private bool playerDead;
 
 
     void Start()
     {
         agent = GetComponent<NavMeshAgent>();
         agent.SetDestination(wayPoints[nextWayPoint].position);
+        animator = GetComponentInChildren<Animator>();
+
+        health = GetComponent<Health>();
+        health.OnHit += HandleHit;
+        health.OnDeath += HandleDeath;
+        playerHealth = player.GetComponent<Health>();
+        playerHealth.OnDeath += HandlePlayerDeath;
     }
 
     void Update()
     {
-        float distance = Vector3.Distance(transform.position, player.position); 
+        animator.SetFloat("Speed", agent.velocity.magnitude, 0.1f, Time.deltaTime);
+
+        float distance = Vector3.Distance(transform.position, player.position);
+
+        if (playerDead)
+        {
+            Patrol();
+            return;
+        }
 
         switch (state)
         {
@@ -33,13 +54,17 @@ public class EnemyAI : MonoBehaviour
                 break;
 
             case EnemyState.Chase:
-                agent.SetDestination(player.position);                                     
+                agent.SetDestination(player.position);
                 if (distance > detectionRange) { state = EnemyState.Patrol; }
                 else if (distance <= attackRange) { state = EnemyState.Attack; }
                 break;
 
             case EnemyState.Attack:
-                Debug.Log("¡Te ataco!");
+                if (Time.time >= nextAttackTime)
+                {
+                    animator.SetTrigger("Attack");
+                    nextAttackTime = Time.time + attackCooldown;
+                }
                 if (distance > attackRange) { state = EnemyState.Chase; }
                 break;
         }
@@ -60,5 +85,23 @@ public class EnemyAI : MonoBehaviour
         Gizmos.DrawWireSphere(transform.position, detectionRange);
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(transform.position, attackRange);
+    }
+
+    private void HandleHit()
+    {
+        animator.SetTrigger("Hit");            // reproducir la animación Hit
+    }
+
+    private void HandleDeath()
+    {
+        animator.SetTrigger("Die");            // reproducir la animación Die
+        agent.isStopped = true;          // que deje de moverse
+        GetComponent<Collider>().enabled = false;   // que tu espada ya no lo golpee (ni lo empuje)
+        enabled = false;                     // apagar este script
+    }
+
+    private void HandlePlayerDeath()
+    {
+        playerDead = true;
     }
 }

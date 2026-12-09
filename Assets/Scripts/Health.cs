@@ -1,9 +1,15 @@
 using UnityEngine;
+using System;
 
 public class Health : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 100;
+    [SerializeField] private bool destroyOnDeath = false;
     private int currentHealth;
+    private bool isDead = false;
+
+    public event Action OnHit;
+    public event Action OnDeath;
 
     void Start()
     {
@@ -17,20 +23,30 @@ public class Health : MonoBehaviour
     }
     public void TakeDamage(int amount)
     {
-        // Restar el daño a la vida actual
+        if (isDead) return;                       // si ya está muerto, ignorar el golpe
+
         currentHealth -= amount;
         Debug.Log(gameObject.name + " recibió " + amount + " de daño. Vida: " + currentHealth);
 
-        // Si la vida llega a 0 o menos, morir
         if (currentHealth <= 0)
         {
             Die();
+        }
+        else
+        {
+            OnHit?.Invoke();                               // avisar: "¡me golpearon!"
         }
     }
 
     private void Die()
     {
+        isDead = true;
         Debug.Log(gameObject.name + " murió");
-        Destroy(gameObject);
+        OnDeath?.Invoke();                                    // avisar: "¡morí!"
+
+        if (destroyOnDeath)
+        {
+            Destroy(gameObject);
+        }
     }
 }

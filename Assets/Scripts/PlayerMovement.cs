@@ -18,6 +18,7 @@ public class PlayerMovement : MonoBehaviour
     private Animator animator;
     private InputAction attackAction;
     private InputAction specialAttackAction;
+    private Health health;
 
 
 
@@ -33,6 +34,10 @@ public class PlayerMovement : MonoBehaviour
 
         attackAction = InputSystem.actions.FindAction("Attack");
         specialAttackAction = InputSystem.actions.FindAction("SpecialAttack");
+
+        health = GetComponent<Health>();
+        health.OnHit += HandleHit;
+        health.OnDeath += HandleDeath;
 
 
     }
@@ -103,5 +108,16 @@ public class PlayerMovement : MonoBehaviour
         {
             animator.SetTrigger("SpecialAttack");
         }
+    }
+
+    private void HandleHit()
+    {
+        animator.SetTrigger("Hit");            // reproducir la animación Hit
+    }
+
+    private void HandleDeath()
+    {
+        animator.SetTrigger("Die");            // reproducir la animación Die
+        enabled = false;                     // apagar este script
     }
 }
