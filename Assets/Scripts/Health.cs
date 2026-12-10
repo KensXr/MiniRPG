@@ -7,6 +7,7 @@ public class Health : MonoBehaviour
     [SerializeField] private bool destroyOnDeath = false;
     private int currentHealth;
     private bool isDead = false;
+    
 
     public event Action OnHit;
     public event Action OnDeath;
@@ -48,5 +49,13 @@ public class Health : MonoBehaviour
         {
             Destroy(gameObject);
         }
+    }
+
+    public void Heal(int amount)
+    {
+        if (isDead) return; 
+        currentHealth += amount;                                   // 1. sumar
+        currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);  // 2. recortar el resultado
+        Debug.Log("Vida: " + currentHealth);
     }
 }

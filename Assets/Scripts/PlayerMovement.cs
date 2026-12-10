@@ -19,6 +19,7 @@ public class PlayerMovement : MonoBehaviour
     private InputAction attackAction;
     private InputAction specialAttackAction;
     private Health health;
+    private bool inputEnabled=true;
 
 
 
@@ -50,7 +51,7 @@ public class PlayerMovement : MonoBehaviour
             verticalVelocity = -2f;
         }
 
-        Vector2 input = moveAction.ReadValue<Vector2>();
+        Vector2 input = inputEnabled ? moveAction.ReadValue<Vector2>() : Vector2.zero;
 
         // 2. Convertirlo a una dirección en el suelo (X y Z)
         float currentSpeed;
@@ -62,6 +63,8 @@ public class PlayerMovement : MonoBehaviour
         {
             currentSpeed = speed;
         }
+
+        
 
         // Ejes de la cámara, aplanados sobre el suelo
         Transform cam = Camera.main.transform;
@@ -89,7 +92,7 @@ public class PlayerMovement : MonoBehaviour
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
         } 
 
-        if (jumpAction.WasPressedThisFrame() && controller.isGrounded)
+        if (jumpAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled)
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
@@ -101,10 +104,10 @@ public class PlayerMovement : MonoBehaviour
         controller.Move(move * Time.deltaTime);
         animator.SetBool("IsGrounded", controller.isGrounded);
 
-        if (attackAction.WasPressedThisFrame())
+        if (attackAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled)
         {
             animator.SetTrigger("Attack");
-        }else if (specialAttackAction.WasPressedThisFrame())
+        }else if (specialAttackAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled)
         {
             animator.SetTrigger("SpecialAttack");
         }
@@ -119,5 +122,10 @@ public class PlayerMovement : MonoBehaviour
     {
         animator.SetTrigger("Die");            // reproducir la animación Die
         enabled = false;                     // apagar este script
+    }
+
+    public void SetInputEnabled(bool value)
+    {
+        inputEnabled=value;
     }
 }
