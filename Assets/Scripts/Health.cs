@@ -7,16 +7,17 @@ public class Health : MonoBehaviour
     [SerializeField] private bool destroyOnDeath = false;
     private int currentHealth;
     private bool isDead = false;
+    public float HealthPercent => (float)currentHealth / maxHealth;   // de 0 a 1, para el Fill Amount
     
 
     public event Action OnHit;
     public event Action OnDeath;
+    public event Action OnHealthChanged;
 
-    void Start()
+    void Awake() // en lugar de Start, solo para la línea de currentHealth = maxHealth
     {
-        // Al empezar, la vida actual es la máxima
         currentHealth = maxHealth;
-    }
+    }  
     [ContextMenu("Recibir 25 de daño")]
     public void TestDamage()
     {
@@ -27,6 +28,7 @@ public class Health : MonoBehaviour
         if (isDead) return;                       // si ya está muerto, ignorar el golpe
 
         currentHealth -= amount;
+        OnHealthChanged?.Invoke();
         Debug.Log(gameObject.name + " recibió " + amount + " de daño. Vida: " + currentHealth);
 
         if (currentHealth <= 0)
@@ -56,6 +58,9 @@ public class Health : MonoBehaviour
         if (isDead) return; 
         currentHealth += amount;                                   // 1. sumar
         currentHealth = Mathf.Clamp(currentHealth, 0, maxHealth);  // 2. recortar el resultado
+        OnHealthChanged?.Invoke();
         Debug.Log("Vida: " + currentHealth);
     }
+
+         
 }
