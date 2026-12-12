@@ -21,4 +21,4 @@ MonoBehaviour:
   skyExposure: 0.8
   skyTint: {r: 1, g: 0.62352943, b: 0.2509804, a: 0}
   skyGround: {r: 0, g: 0, b: 0, a: 0}
-  atmosphereThickness: 0
+  atmosphereThickness: 1
