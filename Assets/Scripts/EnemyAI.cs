@@ -21,6 +21,9 @@ public class EnemyAI : MonoBehaviour
     private bool playerDead;
     [SerializeField] private float hitStunCooldown = 2f;
     private float hitStunUntil;
+    [SerializeField] private float waitTime = 2f;
+    private bool isWaiting;
+    private float nextWalk;
 
 
     void Start()
@@ -35,7 +38,7 @@ public class EnemyAI : MonoBehaviour
         player = GameObject.FindWithTag("Player").transform;
         playerHealth = player.GetComponent<Health>();
         playerHealth.OnDeath += HandlePlayerDeath;
-        
+
     }
 
     void Update()
@@ -79,8 +82,19 @@ public class EnemyAI : MonoBehaviour
     {
         if (!agent.pathPending && agent.remainingDistance < agent.stoppingDistance + 0.5f)
         {
-            nextWayPoint = (nextWayPoint + 1) % wayPoints.Length;
-            agent.SetDestination(wayPoints[nextWayPoint].position);
+            if (!isWaiting)
+            {
+                // Acaba de llegar: empieza a esperar
+                isWaiting = true;
+                nextWalk = Time.time + waitTime;                  // hasta cuándo espera
+            }
+            else if (Time.time >= nextWalk)                      // ¿ya terminó la espera?
+            {
+                // Terminó de esperar: al siguiente waypoint
+                isWaiting = false;
+                nextWayPoint = (nextWayPoint + 1) % wayPoints.Length;
+                agent.SetDestination(wayPoints[nextWayPoint].position);
+            }
         }
     }
 
@@ -94,7 +108,7 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleHit()
     {
-        if(Time.time < hitStunUntil) return; 
+        if (Time.time < hitStunUntil) return;
         animator.SetTrigger("Hit");            // reproducir la animación Hit
         hitStunUntil = Time.time + hitStunCooldown;
     }
