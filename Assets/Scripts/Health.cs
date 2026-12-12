@@ -5,6 +5,8 @@ public class Health : MonoBehaviour
 {
     [SerializeField] private int maxHealth = 100;
     [SerializeField] private bool destroyOnDeath = false;
+    [SerializeField] private float invulnerabilityTime = 0f;
+    private float invulnerableUntil;
     private int currentHealth;
     private bool isDead = false;
     public float HealthPercent => (float)currentHealth / maxHealth;   // de 0 a 1, para el Fill Amount
@@ -26,6 +28,9 @@ public class Health : MonoBehaviour
     public void TakeDamage(int amount)
     {
         if (isDead) return;                       // si ya está muerto, ignorar el golpe
+        if(Time.time < invulnerableUntil) return; 
+        invulnerableUntil = Time.time + invulnerabilityTime;
+        
 
         currentHealth -= amount;
         OnHealthChanged?.Invoke();

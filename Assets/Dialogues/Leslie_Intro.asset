@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DialogueData
   speakerName: Leslie
   lines:
-  - Hola, tu no eres de por aqui, verdad?
-  - Eres un caballero, tu podrias ayudarme
-  - Unos mounstrous robaron el collar que me dio mi esposo, es el unico recuerdo
-    que tengo de el, podrias recuperarlo?
-  - Gracias, esta justo por el camino de alli. Deberias tener cuidado, ten, toma
-    esto.
+  - "Hola, t\xFA no eres de por aqu\xED, \xBFverdad?"
+  - "Eres un caballero \xBFpodr\xEDas ayudarme?"
+  - "Unos monstruos robaron el collar que me dio mi esposo, es el \xFAnico recuerdo
+    que tengo de \xE9l \xBFpodr\xEDas recuperarlo?"
+  - "Gracias, est\xE1 justo por el camino de all\xED. Deber\xEDas tener cuidado."
+  - Ten, toma esto.

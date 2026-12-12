@@ -81,12 +81,13 @@ public class PlayerMovement : MonoBehaviour
 
         bool isAttacking = animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
         bool isSpecialAttack = animator.GetCurrentAnimatorStateInfo(0).IsName("SpecialAttack");
-        if (isAttacking || isSpecialAttack)
+        bool isHit = animator.GetCurrentAnimatorStateInfo(0).IsName("Hit");
+        if (isAttacking || isSpecialAttack || isHit)
         {
             move = Vector3.zero;
         }
 
-        if (direction.magnitude > 0.1f && !isAttacking && !isSpecialAttack )   // tampoco gira mientras ataca
+        if (direction.magnitude > 0.1f && !isAttacking && !isSpecialAttack && !isHit)   // tampoco gira mientras ataca
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
@@ -104,10 +105,10 @@ public class PlayerMovement : MonoBehaviour
         controller.Move(move * Time.deltaTime);
         animator.SetBool("IsGrounded", controller.isGrounded);
 
-        if (attackAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled)
+        if (attackAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled && !isHit && !isAttacking && !isSpecialAttack)
         {
             animator.SetTrigger("Attack");
-        }else if (specialAttackAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled)
+        }else if (specialAttackAction.WasPressedThisFrame() && controller.isGrounded && inputEnabled && !isHit && !isAttacking && !isSpecialAttack)
         {
             animator.SetTrigger("SpecialAttack");
         }
@@ -115,7 +116,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleHit()
     {
+        bool isAttacking = animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
+        bool isSpecialAttack = animator.GetCurrentAnimatorStateInfo(0).IsName("SpecialAttack");
+        if(isAttacking || isSpecialAttack) return;
         animator.SetTrigger("Hit");            // reproducir la animación Hit
+        
     }
 
     private void HandleDeath()

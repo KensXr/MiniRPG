@@ -9,7 +9,7 @@ public class EnemyAI : MonoBehaviour
     [SerializeField] private EnemyState state = EnemyState.Patrol;
     [SerializeField] private float detectionRange = 8f;
     [SerializeField] private float attackRange = 2f;
-    [SerializeField] private Transform player;
+    private Transform player;
     [SerializeField] private Transform[] wayPoints;
     [SerializeField] private int nextWayPoint;
     private NavMeshAgent agent;
@@ -19,6 +19,8 @@ public class EnemyAI : MonoBehaviour
     private Health health;
     private Health playerHealth;
     private bool playerDead;
+    [SerializeField] private float hitStunCooldown = 2f;
+    private float hitStunUntil;
 
 
     void Start()
@@ -30,12 +32,15 @@ public class EnemyAI : MonoBehaviour
         health = GetComponent<Health>();
         health.OnHit += HandleHit;
         health.OnDeath += HandleDeath;
+        player = GameObject.FindWithTag("Player").transform;
         playerHealth = player.GetComponent<Health>();
         playerHealth.OnDeath += HandlePlayerDeath;
+        
     }
 
     void Update()
     {
+        agent.isStopped = animator.GetCurrentAnimatorStateInfo(0).IsName("Hit") || animator.GetCurrentAnimatorStateInfo(0).IsName("Attack");
         animator.SetFloat("Speed", agent.velocity.magnitude, 0.1f, Time.deltaTime);
 
         float distance = Vector3.Distance(transform.position, player.position);
@@ -89,7 +94,9 @@ public class EnemyAI : MonoBehaviour
 
     private void HandleHit()
     {
+        if(Time.time < hitStunUntil) return; 
         animator.SetTrigger("Hit");            // reproducir la animación Hit
+        hitStunUntil = Time.time + hitStunCooldown;
     }
 
     private void HandleDeath()
